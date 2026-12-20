@@ -39,6 +39,11 @@ three age pyramids per district (all residents, urban, rural), a map coloured by
 sex ratio, district rankings, detailed tables and CSV downloads. Districts created after the census (Kot Addu, Taunsa, Murree,
 Talagang, Wazirabad; Punjab notification of 18 December 2024) are built from their census tehsils.
 
+**Download the data:** open the Pakistan districts page and use **Download district data** in the Stats panel to get
+`pakistan-district-population-census-2023.csv`, a spreadsheet-ready export of all districts and areas. The detailed statistics
+dialog also offers a per-area age-structure export and an all-areas table. Exports include source notes; published census counts
+are distinct from any population projections shown when changing the map year.
+
 The data file `public/data/pakistan.json` is built by `pipeline/build_pakistan.py`, which checks the province totals against
 the published PBS figures and stops if they differ.
 

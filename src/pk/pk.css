@@ -60,6 +60,16 @@
   background: color-mix(in srgb, var(--warn, #b45309) 9%, transparent);
 }
 
+.pk-download-all {
+  width: 100%;
+  min-height: 42px;
+  margin: 14px 0 0;
+  justify-content: center;
+  font-weight: 650;
+}
+.pk-download-all span { margin-right: 7px; font-size: 1.15em; }
+.pk-download-note { margin: 6px 0 14px; text-align: center; font-size: 11px; }
+
 /* Provenance badge for areas outside the PBS census 2023 tables (GB, AJ&K, disputed). */
 .k-tag {
   display: inline-block;
