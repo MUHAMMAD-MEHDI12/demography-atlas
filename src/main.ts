@@ -364,6 +364,14 @@ class App {
     const fmtArea = (km2: number) => Number.isFinite(km2) ? `${Math.round(km2).toLocaleString("en")} km²` : "not available";
     const world = this.data.places.find((p) => p.name === "World") ?? this.data.places[0];
     const worldPop = this.data.profile(world.index, y)?.population ?? 1;
+    $("hero-place").textContent = this.primary.name;
+    $("hero-population").textContent = formatPopulation(a.population);
+    $("hero-precise").textContent = `${Math.round(a.population * 1000).toLocaleString("en")} people`;
+    const estimate = y <= this.data.lastEstimate;
+    $("hero-eyebrow").textContent = `UN population ${estimate ? "estimate" : "projection"} · 1 July ${y}`;
+    $("hero-context").textContent = estimate
+      ? `Explore the population profile and how it has changed over time.`
+      : `UN medium projection. Explore how the population may change over time.`;
     const rows: Record<string, (p: Profile, place?: Place) => string> = {
       population: (p) => formatPopulation(p.population),
       medianAge: (p) => `${fmt(p.medianAge, 1)} years`,
@@ -506,6 +514,13 @@ class App {
     $("compare-btn").addEventListener("click", () => this.openPicker("compare"));
     $("compare-clear").addEventListener("click", () => this.setCompare(null));
     $("details-btn").addEventListener("click", () => this.details.open());
+    $("hero-explore").addEventListener("click", () => {
+      const tab = document.querySelector<HTMLButtonElement>('.dock-tabs [data-tab="trends"]');
+      tab?.click();
+      if (window.matchMedia("(max-width: 959px)").matches) $("pop-chart").scrollIntoView({ behavior: reducedMotion.matches ? "auto" : "smooth", block: "start" });
+    });
+    $("hero-compare").addEventListener("click", () => this.openPicker("compare"));
+    $("hero-download").addEventListener("click", () => this.details.open("years"));
     for (const btn of document.querySelectorAll<HTMLButtonElement>(".toggle button")) {
       btn.addEventListener("click", () => {
         this.changeMode = btn.dataset.mode as ChangeMode;

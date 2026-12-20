@@ -42,6 +42,7 @@ export class Details {
     $("details-prev").addEventListener("click", () => go(this.state().year - 1));
     $("details-next").addEventListener("click", () => go(this.state().year + 1));
     $("details-csv").addEventListener("click", () => this.download());
+    $("details-json").addEventListener("click", () => this.downloadJson());
     $("details-body").addEventListener("click", (e) => {
       const tr = (e.target as Element).closest<HTMLElement>("tr[data-year]");
       if (tr) go(Number(tr.dataset.year));
@@ -213,15 +214,43 @@ export class Details {
       const s = typeof v === "number" ? (Number.isFinite(v) ? String(+v.toFixed(4)) : "") : v;
       return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
     };
-    const text = [
-      "# Source: United Nations, Department of Economic and Social Affairs, Population Division (2024). World Population Prospects 2024. CC BY 3.0 IGO.",
-      ...this.csv.rows.map((r) => r.map(cell).join(",")),
-    ].join("\n");
+    const text = this.exportRows().map((r) => r.map(cell).join(",")).join("\r\n");
     const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
     const a = Object.assign(document.createElement("a"), { href: url, download: this.csv.name });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private downloadJson() {
+    const exportRows = this.exportRows();
+    const columns = exportRows[0] ?? [];
+    const rows = exportRows.slice(1).filter((row) => row.length > 0);
+    const data = rows.map((row) => Object.fromEntries(columns.map((column, i) => [String(column), row[i] ?? null])));
+    const payload = {
+      source: "United Nations, Department of Economic and Social Affairs, Population Division (2024), World Population Prospects 2024",
+      license: "CC BY 3.0 IGO",
+      place: this.state().primary.name,
+      period: this.tab === "years" ? { startYear: this.data.yearStart, endYear: this.data.yearEnd } : { year: this.state().year },
+      table: this.tab,
+      columns,
+      data,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: this.csv.name.replace(/\.csv$/, ".json") });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private exportRows(): (string | number)[][] {
+    const source = "United Nations, World Population Prospects 2024";
+    const license = "CC BY 3.0 IGO";
+    return this.csv.rows.map((row, i) => {
+      if (!row.length) return row;
+      return i === 0 ? [...row, "Source", "License"] : [...row, source, license];
+    });
   }
 }
