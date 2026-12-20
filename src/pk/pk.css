@@ -60,10 +60,14 @@
   background: color-mix(in srgb, var(--warn, #b45309) 9%, transparent);
 }
 
-.pk-download-all {
-  width: 100%;
-  min-height: 42px;
+.pk-download-actions {
+  display: flex;
+  gap: 8px;
   margin: 14px 0 0;
+}
+.pk-download-all {
+  flex: 1;
+  min-height: 42px;
   justify-content: center;
   font-weight: 650;
 }
