@@ -528,21 +528,38 @@ class PakistanApp {
   }
 
   private download() {
-    const text = ["# Source: Pakistan Bureau of Statistics, 7th Population and Housing Census 2023", ...this.csv.rows.map((r) => r.map((v) => this.csvCell(v)).join(","))].join("\n");
+    const text = this.exportRows().map((r) => r.map((v) => this.csvCell(v)).join(",")).join("\r\n");
     this.saveCsv(text, this.csv.name);
   }
 
   private downloadAllDistricts() {
-    const rows: (string | number)[][] = [
+    const text = this.allDistrictRows().map((r) => r.map((v) => this.csvCell(v)).join(",")).join("\r\n");
+    this.saveCsv(text, "pakistan-district-population-census-2023.csv");
+  }
+
+  private allDistrictRows(): (string | number)[][] {
+    return [
       ["District", "Province", "Division", "Type", "Population", "Male", "Female", "Transgender", "Urban", "Rural", "Area km2", "Population per km2", "Urban percent", "Males per 100 females", "Population 2017", "Annual growth percent", "Tehsils", "Source"],
       ...this.units.map((u) => [u.name, u.province, u.division, u.kind, u.population ?? "", u.male ?? "", u.female ?? "", u.transgender ?? "", u.urban ?? "", u.rural ?? "", u.area ?? "", u.density ?? "", u.urbanPct ?? "", u.sexRatio ?? "", u.pop2017 ?? "", u.growth ?? "", u.tehsils.join("; "), u.source ?? ""]),
     ];
-    const text = [
-      "# Source: Pakistan Bureau of Statistics, 7th Population and Housing Census 2023",
-      "# Population, sex, area, urban/rural counts and 2017 comparison are census figures; growth is annual percent, 2017–2023.",
-      ...rows.map((r) => r.map((v) => this.csvCell(v)).join(",")),
-    ].join("\r\n");
-    this.saveCsv(text, "pakistan-district-population-census-2023.csv");
+  }
+
+  private downloadAllDistrictsJson() {
+    const rows = this.allDistrictRows();
+    const columns = rows[0] ?? [];
+    const data = rows.slice(1).map((row) => Object.fromEntries(columns.map((column, i) => [String(column), row[i] ?? null])));
+    const payload = {
+      source: "Pakistan Bureau of Statistics, 7th Population and Housing Census 2023; other sources are recorded per area.",
+      period: { censusYear: 2023, comparisonYear: 2017 },
+      columns,
+      data,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: "pakistan-district-population-census-2023.json" });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
   private saveCsv(text: string, filename: string) {
@@ -555,9 +572,41 @@ class PakistanApp {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   }
 
+  private downloadJson() {
+    const exportRows = this.exportRows();
+    const columns = exportRows[0] ?? [];
+    const rows = exportRows.slice(1).filter((row) => row.length > 0);
+    const records = rows.map((row) => Object.fromEntries(columns.map((column, i) => [String(column), row[i] ?? null])));
+    const payload = {
+      source: "Sources are listed per record where available; PBS Census 2023 is the source for census districts.",
+      place: this.primary.name,
+      table: this.detailsTab,
+      period: this.detailsTab === "all" ? { startYear: 2017, endYear: 2023 } : { censusYear: 2023 },
+      columns,
+      data: records,
+    };
+    const url = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: this.csv.name.replace(/\.csv$/, ".json") });
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   private csvCell(value: string | number): string {
     const s = String(value ?? "");
     return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  }
+
+  private exportRows(): (string | number)[][] {
+    const source = this.primary.source ?? "Pakistan Bureau of Statistics, 7th Population and Housing Census 2023";
+    const rows = this.csv.rows.filter((row) => row.length > 0);
+    const header = rows[0] ?? [];
+    const hasSource = header.some((value) => String(value).toLowerCase() === "source");
+    return rows.map((row, i) => {
+      if (hasSource) return row;
+      return i === 0 ? [...row, "Source"] : [...row, source];
+    });
   }
 
   // ---------- controls -------------------------------------------------------------------------
@@ -627,7 +676,9 @@ class PakistanApp {
       });
     }
     $("details-csv").addEventListener("click", () => this.download());
+    $("details-json").addEventListener("click", () => this.downloadJson());
     $("download-all").addEventListener("click", () => this.downloadAllDistricts());
+    $("download-all-json").addEventListener("click", () => this.downloadAllDistrictsJson());
   }
 
   private bindStage() {
