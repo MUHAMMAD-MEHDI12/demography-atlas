@@ -89,10 +89,13 @@
             <div><dt>Population in 2017</dt><dd data-k="pop2017"></dd></div>
             <div><dt>Rank in Pakistan by population</dt><dd data-k="rank"></dd></div>
           </dl>
-          <button type="button" class="csv-btn pk-download-all" id="download-all" title="Download the complete district dataset as CSV">
-            <span aria-hidden="true">↓</span> Download district data
-          </button>
-          <p class="muted pk-download-note">CSV · all districts · 2023 census indicators</p>
+          <div class="pk-download-actions" aria-label="Download all Pakistan district data">
+            <button type="button" class="csv-btn pk-download-all" id="download-all" title="Download the complete district dataset as CSV">
+              <span aria-hidden="true">↓</span> Download CSV
+            </button>
+            <button type="button" class="csv-btn export-json-btn pk-download-all" id="download-all-json" title="Download the complete district dataset as JSON">Download JSON</button>
+          </div>
+          <p class="muted pk-download-note">All areas · 2023 census indicators</p>
           <section class="panel-block" aria-labelledby="tehsil-title">
             <h2 id="tehsil-title">Tehsils</h2>
             <p class="tehsils" id="tehsils"></p>
@@ -329,6 +332,7 @@
         <div class="details-actions">
           <a href="https://www.pbs.gov.pk/" target="_blank" rel="noopener">Verify on the PBS website</a>
           <button type="button" class="csv-btn" id="details-csv">Download CSV</button>
+          <button type="button" class="csv-btn export-json-btn" id="details-json">Download JSON</button>
         </div>
       </div>
     </dialog>
