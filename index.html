@@ -73,6 +73,18 @@
       </main>
 
       <section class="dock" aria-label="Indicators and trends">
+        <section class="hero-summary" aria-labelledby="hero-title">
+          <p class="hero-eyebrow" id="hero-eyebrow">UN population estimate · 1 July 2023</p>
+          <h1 id="hero-title">Population of <span id="hero-place">the world</span></h1>
+          <p class="hero-population" id="hero-population" aria-live="polite">Loading population…</p>
+          <p class="hero-precise" id="hero-precise"></p>
+          <p class="hero-context" id="hero-context">Explore how population changes over time.</p>
+          <div class="hero-actions">
+            <button class="hero-primary" id="hero-explore" type="button">Explore population trends <span aria-hidden="true">→</span></button>
+            <button class="hero-secondary" id="hero-compare" type="button"><span aria-hidden="true">⇄</span> Compare countries</button>
+          </div>
+          <button class="hero-download" id="hero-download" type="button">Browse data and downloads <span aria-hidden="true">↓</span></button>
+        </section>
         <div class="dock-tabs" role="tablist" aria-label="Sidebar sections">
           <button type="button" role="tab" data-tab="stats" aria-selected="true">Stats</button>
           <button type="button" role="tab" data-tab="trends" aria-selected="false">Trends</button>
@@ -379,6 +391,7 @@
         <div class="details-actions">
           <a id="details-verify" href="https://population.un.org/dataportal/" target="_blank" rel="noopener">Verify on the UN Data Portal</a>
           <button type="button" class="csv-btn" id="details-csv">Download CSV</button>
+          <button type="button" class="csv-btn export-json-btn" id="details-json">Download JSON</button>
         </div>
       </div>
     </dialog>
