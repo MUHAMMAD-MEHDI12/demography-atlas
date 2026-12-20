@@ -528,17 +528,36 @@ class PakistanApp {
   }
 
   private download() {
-    const cell = (v: string | number) => {
-      const s = String(v ?? "");
-      return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
-    };
-    const text = ["# Source: Pakistan Bureau of Statistics, 7th Population and Housing Census 2023", ...this.csv.rows.map((r) => r.map(cell).join(","))].join("\n");
-    const url = URL.createObjectURL(new Blob([text], { type: "text/csv;charset=utf-8" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: this.csv.name });
+    const text = ["# Source: Pakistan Bureau of Statistics, 7th Population and Housing Census 2023", ...this.csv.rows.map((r) => r.map((v) => this.csvCell(v)).join(","))].join("\n");
+    this.saveCsv(text, this.csv.name);
+  }
+
+  private downloadAllDistricts() {
+    const rows: (string | number)[][] = [
+      ["District", "Province", "Division", "Type", "Population", "Male", "Female", "Transgender", "Urban", "Rural", "Area km2", "Population per km2", "Urban percent", "Males per 100 females", "Population 2017", "Annual growth percent", "Tehsils", "Source"],
+      ...this.units.map((u) => [u.name, u.province, u.division, u.kind, u.population ?? "", u.male ?? "", u.female ?? "", u.transgender ?? "", u.urban ?? "", u.rural ?? "", u.area ?? "", u.density ?? "", u.urbanPct ?? "", u.sexRatio ?? "", u.pop2017 ?? "", u.growth ?? "", u.tehsils.join("; "), u.source ?? ""]),
+    ];
+    const text = [
+      "# Source: Pakistan Bureau of Statistics, 7th Population and Housing Census 2023",
+      "# Population, sex, area, urban/rural counts and 2017 comparison are census figures; growth is annual percent, 2017–2023.",
+      ...rows.map((r) => r.map((v) => this.csvCell(v)).join(",")),
+    ].join("\r\n");
+    this.saveCsv(text, "pakistan-district-population-census-2023.csv");
+  }
+
+  private saveCsv(text: string, filename: string) {
+    // UTF-8 BOM helps Excel identify Urdu and other non-ASCII place names.
+    const url = URL.createObjectURL(new Blob(["\uFEFF", text], { type: "text/csv;charset=utf-8" }));
+    const a = Object.assign(document.createElement("a"), { href: url, download: filename });
     document.body.append(a);
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  private csvCell(value: string | number): string {
+    const s = String(value ?? "");
+    return /[",\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
   }
 
   // ---------- controls -------------------------------------------------------------------------
@@ -608,6 +627,7 @@ class PakistanApp {
       });
     }
     $("details-csv").addEventListener("click", () => this.download());
+    $("download-all").addEventListener("click", () => this.downloadAllDistricts());
   }
 
   private bindStage() {
